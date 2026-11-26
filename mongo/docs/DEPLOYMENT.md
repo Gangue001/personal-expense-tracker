@@ -1,6 +1,34 @@
 # Connection and deployment guide
 
-**Current state: instructions prepared; Atlas, Compass, GitHub and deployment have not been completed or verified.**
+**Current state (26 November 2026): GitHub source has been uploaded, the Netlify frontend is live, and local Atlas authentication/read checks and Express startup passed. The user reports that local expense verification is complete. Cloud backend deployment and frontend-to-cloud-API verification are pending.**
+
+GitHub: https://github.com/Gangue001/personal-expense-tracker
+
+Frontend: https://thunderous-cupcake-17b4f3.netlify.app/
+
+## Current deployment settings for this repository
+
+The GitHub repository contains the application in `mongo/`, so Render's Root Directory must be `mongo`. The repository root includes `render.yaml` with a Free Node.js Web Service definition, Node 24.22.1, health check `/api/health`, `npm ci --omit=dev --ignore-scripts`, and `npm start`. The database URI is marked `sync: false`; no secret value is included in source.
+
+For manual service creation, use New → Web Service, connect the repository, select branch `main`, set Root Directory to `mongo`, choose Node and the Free instance type, and enter the same build/start commands. Set these service environment variables:
+
+| Variable | Value |
+| --- | --- |
+| `MONGODB_URI` | Paste the complete working URI privately from local `mongo/backend/.env` |
+| `MONGODB_DB` | `personal_expense_tracker` |
+| `FRONTEND_ORIGIN` | `https://thunderous-cupcake-17b4f3.netlify.app` |
+| `NODE_ENV` | `production` |
+| `NODE_VERSION` | `24.22.1` |
+
+Do not upload the real `.env` file or copy its URI into GitHub, frontend code, chat messages, or screenshots. Render supplies `PORT`; do not copy the local `PORT=3000` setting.
+
+After creating the service, use Render's Connect → Outbound tab to obtain its actual outbound IP ranges. Add those specific ranges to the Atlas project's IP access list. Local IP access alone does not permit Render to connect. See [Render outbound IP documentation](https://render.com/docs/outbound-ip-addresses). If the initial deployment fails before this network setup is complete, configure the ranges and retry.
+
+After deployment reports success, verify the actual HTTPS backend origin at `/api/health` and `/api/expenses`. Then replace the empty `window.EXPENSE_API_BASE` in `mongo/frontend/config.js` with that verified HTTPS origin (without a trailing slash), commit/push, and wait for Netlify to redeploy. Do not put a guessed backend URL in the frontend.
+
+Render Free services currently sleep after 15 minutes of inactivity and can take about a minute to wake. When demonstrating after a long idle period, open the backend health URL first and wait for an OK response before using Refresh in the frontend. See [Render Free documentation](https://render.com/docs/free).
+
+The historical setup guide below remains useful; its pending items describe the original checklist. Use this current-state section for the actual completed status.
 
 ## 1. Connect MongoDB Atlas
 
