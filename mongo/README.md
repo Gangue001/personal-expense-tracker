@@ -53,6 +53,15 @@ Without `MONGODB_URI`, the layout can be previewed, but the API returns 503 and 
 5. The two summary cards show total spending and spending for a selected month. Use the Month selector to view any month. The monthly donut and its legend show category percentages and amounts for that month only. The separate category bars summarize all recorded expenses; the record count remains below the table.
 6. Select **Refresh** to load the current database state, including changes made in another browser window or Compass.
 
+## Online links
+
+- Frontend: https://thunderous-cupcake-17b4f3.netlify.app/
+- Backend: https://personal-expense-tracker-khbl.onrender.com
+- Database health: https://personal-expense-tracker-khbl.onrender.com/api/health
+- GitHub: https://github.com/Gangue001/personal-expense-tracker
+
+The frontend now uses the deployed API origin in `frontend/config.js`. To test against a local Express server instead, temporarily set `window.EXPENSE_API_BASE = ''` and open http://localhost:3000. Never place the MongoDB URI in that file. The free backend can take about a minute to wake after inactivity; the initial record load allows 75 seconds, while save/delete requests retain a 15-second timeout.
+
 Amounts use CAD as an implementation assumption. The database is a single shared classroom dataset with no account system; use disposable assignment data when demonstrating a publicly accessible deployment.
 
 ## API
@@ -85,4 +94,4 @@ Integration tests launch a temporary **real local MongoDB process** using `mongo
 
 ## Status
 
-HTML/CSS/JS, Express CRUD, validation and MongoDB integration tests are implemented. Atlas connection, independent Compass verification, GitHub upload and live deployment remain pending. No live website or GitHub URL has been created. See [deployment steps](docs/DEPLOYMENT.md).
+HTML/CSS/JS, Express CRUD, validation and local MongoDB integration tests are implemented. GitHub source, Netlify frontend and Render backend are deployed. Atlas health/read access and the configured Netlify cross-origin API access were verified from this environment. The user reported local record verification complete; independent Compass inspection was not observed by the agent. See the development log for deployment verification results and [deployment steps](docs/DEPLOYMENT.md) for configuration.

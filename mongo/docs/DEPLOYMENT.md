@@ -1,6 +1,6 @@
 # Connection and deployment guide
 
-**Current state (26 November 2026): GitHub source has been uploaded, the Netlify frontend is live, and local Atlas authentication/read checks and Express startup passed. The user reports that local expense verification is complete. Cloud backend deployment and frontend-to-cloud-API verification are pending.**
+**Current state (26 November 2026): GitHub source, Netlify frontend and Render backend are deployed. The confirmed backend URL is https://personal-expense-tracker-khbl.onrender.com. Agent checks of /api/health, GET /api/expenses and the Netlify origin CORS preflight passed. The user reported local expense verification complete. The frontend API origin is now configured; see the development log for the subsequent browser verification result.**
 
 GitHub: https://github.com/Gangue001/personal-expense-tracker
 
@@ -42,7 +42,7 @@ Official reference: [MongoDB Node.js connection guide](https://www.mongodb.com/d
 
 ## 2. Verify independently with Compass
 
-Compass is installed on the local computer; it has not been connected during this session.
+Compass is installed on the local computer. The user reported verification complete; independent Compass inspection was not observed by the agent.
 
 1. Open MongoDB Compass and connect to the **same Atlas cluster**, using the connection details locally.
 2. Open `personal_expense_tracker` → `expenses`, then refresh documents.
@@ -55,7 +55,7 @@ Official reference: [Connect Compass to MongoDB](https://www.mongodb.com/docs/co
 
 ## 3. Upload source to GitHub
 
-Use a repository belonging to your own GitHub account. No GitHub remote has been configured, and no repository has been uploaded.
+Use a repository belonging to your own GitHub account. The existing remote is Gangue001/personal-expense-tracker; source and deployment configuration have been pushed. The steps below document the setup workflow.
 
 1. Create an empty GitHub repository, choosing visibility suitable for your course submission.
 2. Initialize this project as a local repository if needed. Review the staged files before committing.
@@ -78,7 +78,7 @@ Official reference: [Adding locally hosted code to GitHub](https://docs.github.c
 
 ## 4. Deploy frontend and backend together
 
-The smallest deployment uses one Node.js web service: Express serves `frontend/` and `/api/` on the same origin. Render is one compatible option; these settings are prepared, not deployed.
+The smallest deployment uses one Node.js web service: Express serves `frontend/` and `/api/` on the same origin. Render is one compatible option; the current Render backend is deployed at the URL above.
 
 | Setting | Value |
 | --- | --- |
@@ -115,8 +115,8 @@ This assignment implementation uses one shared collection and does not implement
 
 | Item | Status / URL |
 | --- | --- |
-| GitHub source | Pending |
-| Live frontend | Pending |
-| Live backend | Pending |
-| Atlas persistence check | Pending |
-| Independent Compass check | Pending |
+| GitHub source | https://github.com/Gangue001/personal-expense-tracker |
+| Live frontend | https://thunderous-cupcake-17b4f3.netlify.app/ |
+| Live backend | https://personal-expense-tracker-khbl.onrender.com |
+| Atlas persistence check | Health/read access verified by agent; local record verification reported complete by user |
+| Independent Compass check | Not independently observed by agent |

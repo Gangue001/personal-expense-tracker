@@ -29,7 +29,7 @@ function setBusy(value) {
 async function request(path, options = {}) {
   let response;
   try {
-    response = await fetch(`${API}${path}`, { ...options, headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}) }, signal: AbortSignal.timeout(15000) });
+    response = await fetch(`${API}${path}`, { ...options, headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}) }, signal: AbortSignal.timeout(options.method && options.method !== 'GET' ? 15000 : 75000) });
   } catch {
     throw new Error('Cannot reach the server. Make sure the backend is running, then select Refresh.');
   }
@@ -175,7 +175,7 @@ function startEdit(expense) {
 async function loadExpenses() {
   if (busy) return;
   setBusy(true);
-  status('Loading your expenses…');
+  status('Loading your expenses… This may take a minute.');
   try {
     const data = await request('/api/expenses');
     expenses = data.expenses;
