@@ -1,6 +1,6 @@
 # Connection and deployment guide
 
-**Current state (26 November 2026): GitHub source, Netlify frontend and Render backend are deployed. The confirmed backend URL is https://personal-expense-tracker-khbl.onrender.com. Agent checks of /api/health, GET /api/expenses and the Netlify origin CORS preflight passed. The user reported local expense verification complete. The frontend API origin is now configured; see the development log for the subsequent browser verification result.**
+**Current state (26 November 2026): GitHub source, Netlify frontend and Render backend are deployed. The confirmed backend URL is https://personal-expense-tracker-khbl.onrender.com. Agent checks of /api/health, GET /api/expenses and the Netlify origin CORS preflight passed. The user reported local expense verification complete. The frontend API origin is configured and the live Netlify dashboard was verified in the browser: records loaded, the form was enabled, totals and monthly category share displayed correctly, and no API error was present. Live HTTPS POST/GET/PUT/DELETE checks passed using one disposable test record, which was cleaned up without modifying pre-existing data.**
 
 GitHub: https://github.com/Gangue001/personal-expense-tracker
 
