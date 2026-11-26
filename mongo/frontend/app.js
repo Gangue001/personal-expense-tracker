@@ -67,7 +67,8 @@ function renderMonthlySummary() {
     monthCents += cents;
     categories.set(expense.category, (categories.get(expense.category) || 0) + cents);
   }
-  $('month-total').textContent = money.format(monthCents / 100);
+  const monthAmount = money.format(monthCents / 100);
+  $('month-total').textContent = monthAmount;
   $('month-legend').replaceChildren();
   const chart = $('month-chart');
   const segments = [];
@@ -87,10 +88,10 @@ function renderMonthlySummary() {
     descriptions.push(`${category}: ${percent}, ${money.format(cents / 100)}`);
   }
   chart.style.background = segments.length ? `conic-gradient(${segments.join(', ')})` : 'var(--line)';
-  $('chart-percent').textContent = monthCents ? '100%' : '0%';
+  $('chart-amount').textContent = monthAmount;
   $('month-chart-message').hidden = monthCents > 0;
   $('month-chart-message').textContent = `No expenses recorded for ${monthName}.`;
-  chart.setAttribute('aria-label', monthCents ? `${monthName} category shares. ${descriptions.join('; ')}.` : `No expenses recorded for ${monthName}.`);
+  chart.setAttribute('aria-label', monthCents ? `${monthName} total ${monthAmount}. Category shares. ${descriptions.join('; ')}.` : `No expenses recorded for ${monthName}.`);
 }
 $('summary-month').addEventListener('change', renderMonthlySummary);
 renderMonthlySummary();
