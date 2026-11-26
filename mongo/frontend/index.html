@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple personal expense tracker. Record daily spending and understand where your money goes.">
+  <title>Everyday — Personal Expense Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Everyday home"><span class="brand-icon" aria-hidden="true">e.</span>everyday<span class="brand-dot">®</span></a>
+    <span class="project-tag">PERSONAL EXPENSE TRACKER</span>
+  </header>
+  <main id="main">
+    <section class="intro">
+      <h1>Expense dashboard</h1>
+    </section>
+    <section class="overview" aria-label="Spending overview">
+      <article class="stat-card primary total-card">
+        <h2 class="stat-label">Total spending</h2>
+        <p class="stat-value" id="total">—</p>
+        <p class="stat-note">All recorded expenses · CAD</p>
+      </article>
+      <article class="stat-card monthly-card" aria-labelledby="monthly-title">
+        <div class="monthly-heading">
+          <h2 class="stat-label" id="monthly-title">Monthly spending</h2>
+          <div class="month-control"><label for="summary-month">Month</label><input id="summary-month" type="month" min="1900-01" max="9999-12" required></div>
+        </div>
+        <p class="stat-value" id="month-total">—</p>
+        <p class="stat-note" id="month-label"></p>
+        <div class="monthly-breakdown">
+          <div id="month-chart" class="donut-chart" role="img" aria-label="Monthly category percentages are unavailable until records are loaded.">
+            <div class="donut-center" aria-hidden="true"><strong id="chart-percent">—</strong><span>of monthly total</span></div>
+          </div>
+          <div class="month-chart-details"><h3>Category share</h3><ul id="month-legend" class="month-legend"></ul><p id="month-chart-message" class="chart-message">Load expenses to view monthly percentages.</p></div>
+        </div>
+      </article>
+    </section>
+    <div class="workspace">
+      <aside>
+        <section class="panel entry-panel" aria-labelledby="form-title">
+          <div class="panel-heading"><div><h2 id="form-title">Add an expense</h2></div><span class="square-icon" aria-hidden="true">＋</span></div>
+          <form id="expense-form">
+            <label for="category">Category <span>*</span></label>
+            <select id="category" name="category" required><option value="">Choose a category</option><option>Food &amp; Drink</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Entertainment</option><option>Health</option><option>Other</option></select>
+            <label for="amount">Amount <span>*</span></label>
+            <div class="amount-field"><span>$</span><input id="amount" name="amount" type="number" min="0.01" max="1000000" step="0.01" placeholder="0.00" inputmode="decimal" required></div>
+            <label for="date">Date <span>*</span></label>
+            <input id="date" name="date" type="date" min="1900-01-01" max="9999-12-31" required>
+            <button class="button primary-button" id="submit-button" type="submit">Add expense <span aria-hidden="true">＋</span></button>
+            <button class="button secondary-button" id="cancel-edit" type="button" hidden>Cancel editing</button>
+            <p class="form-footnote">All three fields are required. Amounts in CAD.</p>
+          </form>
+        </section>
+      </aside>
+      <div class="details-column">
+        <section class="panel breakdown-panel" aria-labelledby="breakdown-title"><div class="panel-heading"><div><h2 id="breakdown-title">Spending by category</h2></div><span class="small-tag">All records</span></div><div id="breakdown" class="breakdown"><p class="empty-copy">Your category breakdown will appear here.</p></div></section>
+        <section class="panel records-panel" aria-labelledby="records-title"><div class="panel-heading"><div><h2 id="records-title">Your expenses</h2></div><button id="refresh-button" type="button" class="text-button">Refresh</button></div>
+          <div id="status" class="status" role="status" aria-live="polite">Loading your expenses…</div>
+          <div class="table-wrap"><table><caption class="sr-only">Recorded expenses, newest date first</caption><thead><tr><th scope="col">Category</th><th scope="col">Date</th><th scope="col" class="money-col">Amount</th><th scope="col" class="actions-col">Actions</th></tr></thead><tbody id="expense-list"></tbody></table></div>
+          <div id="empty-state" class="empty-state" hidden><span aria-hidden="true">＋</span><h3>No expenses</h3><p>Add an expense using the form.</p></div>
+          <div class="records-footer"><span id="list-count">No records loaded</span></div>
+        </section>
+      </div>
+    </div>
+    <footer><span class="footer-brand">everyday.</span><span>DESN31927 · Project 2</span></footer>
+  </main>
+  <dialog id="delete-dialog" aria-labelledby="delete-title"><h2 id="delete-title">Delete this expense?</h2><p id="delete-description"></p><p>This permanently removes the record.</p><div class="dialog-actions"><button type="button" class="button secondary-button" id="keep-expense">Keep expense</button><button type="button" class="button danger-button" id="confirm-delete">Delete expense</button></div></dialog>
+</body>
+</html>

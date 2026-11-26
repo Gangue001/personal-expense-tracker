@@ -1,0 +1,62 @@
+# Development record — 26 November 2026
+
+## 1. Check the starting point
+
+Read the referenced ChatGPT conversation. Its design explanations were unavailable as full text (only reference markers), so the user brief was used as the implementation baseline. Searched accessible Codex work folders for an existing tracker, then inspected the user-designated `/Users/harley/Desktop/mongo/`. That directory was empty. No existing tracker files were modified.
+
+## 2. Establish the structure
+
+Created separate `frontend/`, `backend/src/`, `backend/test/` and `docs/` folders. Used plain HTML, CSS and browser JavaScript for the interface, Express for HTTP routes and the official MongoDB Node.js driver for database operations. Created a backend environment template and ignored real `.env` files and installed dependencies.
+
+Why: the separation makes the browser → API → database flow easy to explain and permits either combined or separate frontend/backend deployment.
+
+## 3. Build the interface
+
+Created an English “everyday” dashboard with the three required inputs, summary cards, category breakdown and a record table. Added edit mode, cancel editing, a delete confirmation dialog, loading/error messages and a real empty state. The frontend uses POST/GET/PUT/DELETE requests; it does not save expenses in localStorage or insert demonstration records into a user's database.
+
+Why: the form records daily spending while the summary explains how those entries add up. Statistics derive from API-returned expense amounts, with integer cents used for addition.
+
+## 4. Build persistence and validation
+
+Implemented the four CRUD routes, generated ObjectIds, Decimal128 currency, date validation, safe errors, an index on date, health checks and exact-origin CORS for optional separate hosting. No actual Atlas URI was available. Without one, the server provides an honest preview state with API status 503.
+
+Why: credentials belong to the server; invalid input should be rejected even if browser validation is bypassed.
+
+## 5. Tests actually executed
+
+| Check | Result | Evidence / limit |
+| --- | --- | --- |
+| Unit validation tests | PASS — 2 tests | Required fields, unknown fields, amount precision/range, categories, leap dates and invalid dates |
+| HTTP integration tests | PASS — 2 tests | One comprehensive CRUD test against a temporary real local MongoDB, plus unconfigured API behavior |
+| Database types | PASS | Integration test confirmed ObjectId generation and Decimal128 storage |
+| CRUD persistence | PASS locally | Insert, independent GET, update, independent GET, delete, 404 for missing records |
+| Request edge cases | PASS | Malformed JSON, invalid IDs, client-supplied `_id`, invalid dates/amounts, configured CORS, source-file isolation |
+| Browser add | PASS | Added Food & Drink 12.50 and Transport 7.50 to an isolated temporary test database; total became 20.00 |
+| Browser edit + refresh | PASS | Changed Food & Drink to 15.00, reloaded page; total stayed 22.50 and changed record persisted |
+| Browser cancel delete | PASS | Selected Keep expense; Transport record and total remained |
+| Browser confirm delete | PASS | Removed temporary Transport record; total became 15.00, count 1 and Food & Drink share 100% |
+| Responsive layout | PASS at checked width | Found grid overflow at 390px, fixed child minimum widths, then confirmed page width 390px equals viewport 390px; record table scrolls within its own container |
+| Desktop layout | Visually checked | Header, summary, form, breakdown and record layout reviewed in browser |
+| Atlas cloud connection | NOT TESTED | User connection credentials not configured |
+| Compass inspection | NOT TESTED | App installed; no user cluster connection was opened |
+| GitHub upload / hosting | NOT COMPLETED | Instructions prepared; no remote or deployment URL created |
+
+Initial dependency installation failed due restricted DNS. Installation succeeded after approved network access. Initial integration tests were blocked by restricted local ports; the approved rerun passed against real local MongoDB. These initial environment failures were not counted as passing tests.
+
+The temporary UI database was separate from Atlas and contained only test records created in this session. Its contents are discarded on shutdown. A successful local test is not evidence that Atlas, Compass or deployment has succeeded.
+
+## 6. Next assignment evidence to collect
+
+1. Compare this implementation reference with the original Research & Ideation, UML, Feature Specification, Database Schema and System Map.
+2. Configure Atlas privately in `backend/.env` and repeat CRUD with disposable test records.
+3. Verify the same records independently in Compass and save screenshots with credentials hidden.
+4. Upload source to the user's GitHub repository and deploy the frontend/backend.
+5. Repeat the live acceptance checks in `DEPLOYMENT.md`, then add the actual URLs and evidence to the submission.
+
+## 7. Requested dashboard revision — 26 November 2026
+
+Removed the decorative slogans, including the coffee/commute/grocery text, and replaced the introduction with the functional title “Expense dashboard”. The overview now contains exactly two cards: Total spending and Monthly spending. Removed the record-count card; the count remains in the table footer. Added a month selector and a dependency-free CSS conic-gradient donut inside the monthly card, with a category legend showing percentages and CAD amounts. All-time category bars remain clearly labelled “All records”. No Atlas configuration or deployment was performed for this revision.
+
+Monthly calculations filter date-only strings by the selected YYYY-MM and sum integer cents. Months with no records show $0.00 and a neutral empty ring; before a successful API load, the amount and chart remain unavailable. The same rendering runs after add/edit/delete, so the selected month's chart updates with the stored records.
+
+Revision verification: JavaScript syntax check passed. A separate local test-only HTTP server supplied fixture records (November Food & Drink 100.00, November Transport 50.00, October Shopping 20.00). Browser checks confirmed an all-time total of 170.00; November total 150.00 with 66.7%/33.3% shares; October total 20.00 with Shopping 100%; December total 0.00 with an empty ring and no legend. DOM inspection confirmed exactly two overview cards. At a 390px mobile viewport, the document width was also 390px with no page overflow. The screenshot uses these clearly identified test fixtures; they are not included in the application or saved to Atlas. A temporary real MongoDB preview was attempted but did not become ready, so the chart revision was verified using isolated fixture API responses instead; it was not an Atlas or database integration test.

@@ -1,0 +1,94 @@
+# Connection and deployment guide
+
+**Current state: instructions prepared; Atlas, Compass, GitHub and deployment have not been completed or verified.**
+
+## 1. Connect MongoDB Atlas
+
+1. In your Atlas project, select the intended cluster and obtain its Node.js driver connection string.
+2. Configure a database user with access to the assignment database. Allow the local computer's IP for development and the backend host's documented outbound addresses for deployment.
+3. Copy `backend/.env.example` to `backend/.env`. Insert the real URI locally, encoding special characters in the username/password if needed. Never paste the real URI into the frontend or commit it.
+4. Set `MONGODB_DB=personal_expense_tracker`, start the app and verify `/api/health` returns `{ "status": "ok" }`.
+5. Add an expense in the website. A successful insert creates the `expenses` collection if it does not exist.
+
+Official reference: [MongoDB Node.js connection guide](https://www.mongodb.com/docs/drivers/node/current/connect/).
+
+## 2. Verify independently with Compass
+
+Compass is installed on the local computer; it has not been connected during this session.
+
+1. Open MongoDB Compass and connect to the **same Atlas cluster**, using the connection details locally.
+2. Open `personal_expense_tracker` → `expenses`, then refresh documents.
+3. Match a website entry's category, amount and date to its document. Record the automatically generated ObjectId.
+4. Edit the entry in the website; refresh Compass and verify the new values under the same `_id`.
+5. Delete a disposable test entry in the website; refresh Compass and confirm it is gone.
+6. Capture assignment screenshots without the connection URI, password or account details.
+
+Official reference: [Connect Compass to MongoDB](https://www.mongodb.com/docs/compass/connect/).
+
+## 3. Upload source to GitHub
+
+Use a repository belonging to your own GitHub account. No GitHub remote has been configured, and no repository has been uploaded.
+
+1. Create an empty GitHub repository, choosing visibility suitable for your course submission.
+2. Initialize this project as a local repository if needed. Review the staged files before committing.
+3. Ensure `backend/.env` and `node_modules/` are ignored. Include `.env.example`, all source, tests, docs and `package-lock.json`.
+4. Add the new repository as `origin`, commit and push the project.
+5. Save its actual URL in the submission record only after verifying it opens and contains the source.
+
+Example commands, after replacing the uppercase URL with your actual remote:
+
+```sh
+git init -b main
+git add .
+git status
+git commit -m "Build personal expense tracker with Express and MongoDB"
+git remote add origin YOUR_GITHUB_REPOSITORY_URL
+git push -u origin main
+```
+
+Official reference: [Adding locally hosted code to GitHub](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github).
+
+## 4. Deploy frontend and backend together
+
+The smallest deployment uses one Node.js web service: Express serves `frontend/` and `/api/` on the same origin. Render is one compatible option; these settings are prepared, not deployed.
+
+| Setting | Value |
+| --- | --- |
+| Runtime | Node.js 22 or newer |
+| Root directory | This project directory in the repository |
+| Build command | `npm ci --omit=dev` |
+| Start command | `npm start` |
+| Health check path | `/api/health` |
+| Environment | `MONGODB_URI`, `MONGODB_DB`, `NODE_ENV=production` |
+| Port | Provided by the host through `PORT` |
+
+Keep `frontend/config.js` at its default empty base URL. Configure Atlas access for the host's outbound addresses. Check the host's current plan and pricing before provisioning; no service or payment has been initiated.
+
+Official reference: [Deploy a Node Express App on Render](https://render.com/docs/deploy-node-express-app).
+
+## 5. Optional separate frontend deployment
+
+If the course requires two separate URLs, deploy `frontend/` as a static directory and the Node application as the backend. Set `window.EXPENSE_API_BASE` in `frontend/config.js` to the backend HTTPS origin, and set the backend `FRONTEND_ORIGIN` to the exact frontend HTTPS origin without a trailing slash. Redeploy after changing either. Do not put Atlas credentials in static hosting environment values that get embedded into browser code.
+
+## 6. Final live acceptance checks
+
+- Website loads over HTTPS; `/api/health` reports OK.
+- Add a disposable entry, refresh the page, and verify persistence in Atlas and Compass.
+- Edit it; confirm the same `_id`, changed values and recalculated statistics.
+- Add a second category and verify totals and category percentages manually.
+- Confirm cancelled deletion preserves the entry, then confirm deletion removes it.
+- Test required fields, a zero/negative amount, invalid API requests and a narrow mobile viewport.
+- Verify source contains no real `.env`, URI or credentials.
+- Record actual frontend/backend/GitHub URLs and screenshots in the submission.
+
+This assignment implementation uses one shared collection and does not implement authentication. Use disposable class demo records on a public endpoint. Account separation is outside the requested scope.
+
+## Submission links
+
+| Item | Status / URL |
+| --- | --- |
+| GitHub source | Pending |
+| Live frontend | Pending |
+| Live backend | Pending |
+| Atlas persistence check | Pending |
+| Independent Compass check | Pending |
