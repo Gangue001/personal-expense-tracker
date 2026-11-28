@@ -107,13 +107,15 @@ An index on `date` supports ordering. The API enforces validation; collection-le
 ```mermaid
 flowchart LR
   U[User] --> F[Browser: HTML / CSS / JavaScript]
-  F <-->|HTTP JSON: POST GET PUT DELETE| B[Node.js + Express API]
+  F <-->|HTTP JSON: POST GET PUT DELETE| B[Node.js + Express API: Netlify Function]
   ENV[Backend environment variables] --> B
   B <-->|MongoDB Node driver| A[(MongoDB Atlas: expenses)]
   C[MongoDB Compass: independent inspection] <-->|Database connection| A
-  G[GitHub: source code only] --> H[Hosting service]
+  G[GitHub: source code] --> H[Netlify hosting]
   H --> F
   H --> B
 ```
 
 Compass is a separate inspection client. It is not part of the request path between the website and Atlas. Database credentials stay on the backend; frontend deployment only needs the public API base URL if hosted separately.
+
+Netlify migration (28 November 2026): `/api/*` is handled by an Express-backed Netlify Function. The frontend and API share an origin; Atlas and the record schema are unchanged. This describes the prepared configuration, pending cloud deployment verification.

@@ -1,3 +1,7 @@
+# Netlify migration status - 28 November 2026
+
+Migration code and isolated local tests are complete. Netlify environment configuration and cloud deployment are pending; the earlier verification evidence below describes the Render deployment.
+
 # DESN31927 Project 2 — Personal Expense Tracker
 
 ## Links

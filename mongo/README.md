@@ -15,10 +15,13 @@ frontend/
 backend/
   .env.example     Environment variable template
   src/
-    server.js      Database connection and server startup
+    server.js      Local/Render server startup
+    database.js    Shared MongoDB connection pool and retry
     app.js         Express API and static frontend hosting
     expense.js     Shared input rules
   test/            Validation and real MongoDB integration tests
+netlify/functions/
+  api.mjs          Netlify backend entry point (same Express routes)
 docs/
   DESIGN.md        Implementation reference, UML, schema and system map
   DEVELOPMENT_LOG.md  Actual steps and test evidence
@@ -56,11 +59,12 @@ Without `MONGODB_URI`, the layout can be previewed, but the API returns 503 and 
 ## Online links
 
 - Frontend: https://thunderous-cupcake-17b4f3.netlify.app/
-- Backend: https://personal-expense-tracker-khbl.onrender.com
-- Database health: https://personal-expense-tracker-khbl.onrender.com/api/health
+- Planned same-site API: https://thunderous-cupcake-17b4f3.netlify.app/api/expenses
+- Planned database health: https://thunderous-cupcake-17b4f3.netlify.app/api/health
+- Previous Render backend (retained during migration): https://personal-expense-tracker-khbl.onrender.com
 - GitHub: https://github.com/Gangue001/personal-expense-tracker
 
-The frontend now uses the deployed API origin in `frontend/config.js`. To test against a local Express server instead, temporarily set `window.EXPENSE_API_BASE = ''` and open http://localhost:3000. Never place the MongoDB URI in that file. The free backend can take about a minute to wake after inactivity; the initial record load allows 75 seconds, while save/delete requests retain a 15-second timeout.
+The migration uses same-origin `/api` requests (`window.EXPENSE_API_BASE = ''`). The repository-root `netlify.toml` sets base `mongo`, publish `frontend`, and functions `netlify/functions`. Netlify needs `MONGODB_URI` and `MONGODB_DB` in its Functions environment before publishing this migration. Secrets never belong in `config.js` or `netlify.toml`. The local `npm start` workflow remains supported. The previous Render service remains available while the Netlify deployment is being verified.
 
 Amounts use CAD as an implementation assumption. The database is a single shared classroom dataset with no account system; use disposable assignment data when demonstrating a publicly accessible deployment.
 
@@ -93,5 +97,8 @@ npm run test:integration
 Integration tests launch a temporary **real local MongoDB process** using `mongodb-memory-server`; the first run may download a MongoDB binary. They do not connect to Atlas, use production credentials or alter your Atlas collection. See the development log for results and remaining checks.
 
 ## Status
+
+28 November 2026: Netlify backend migration is prepared and passes isolated local CRUD tests. Netlify environment configuration, cloud deployment and live timing verification are still pending. Historical deployment evidence below refers to the previous Render backend.
+
 
 HTML/CSS/JS, Express CRUD, validation and local MongoDB integration tests are implemented. GitHub source, Netlify frontend and Render backend are deployed. Atlas health/read access and the configured Netlify cross-origin API access were verified from this environment. The live Netlify dashboard was checked in the browser, and deployed HTTPS CRUD passed with a disposable record that was removed afterwards. The user reported local record verification complete; independent Compass inspection was not observed by the agent. See the development log for deployment verification results and [deployment steps](docs/DEPLOYMENT.md) for configuration.

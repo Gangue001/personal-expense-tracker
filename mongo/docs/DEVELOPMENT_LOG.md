@@ -86,3 +86,16 @@ Opened the actual Netlify website in the browser. Verified records loaded withou
 ## 13. Monthly donut center revision — 26 November 2026
 
 At the user's request, replaced the fixed 100% center value with the selected month's formatted CAD total and changed its caption to Monthly total. The card headline and donut center use the same monthAmount value; empty months display $0.00. Category percentages remain in the legend. Adjusted center typography for currency values and narrow screens, and included the total in the chart's accessible label.
+
+
+## 14. Prepare Netlify backend migration - 28 November 2026
+
+User requested moving the backend from Render to Netlify to reduce idle wake-up delays. Added a root netlify.toml, a Netlify serverless-http entry point, and shared MongoDB connection initialization. Reuses a small connection pool per warm function instance, retries failed initialization on later requests, keeps the URI in backend environment variables, and retains the existing local/Render startup option. The frontend uses the same-origin /api endpoint; its loading message no longer assumes a minute-long Render wake-up. No schema, existing Atlas documents or interface layout was changed.
+
+Build syntax checks and both validation tests passed. All three integration tests passed against isolated real local MongoDB processes, including existing Express HTTP CRUD and the new Netlify handler test (initialization failure followed by recovery, concurrent initial requests, reused collection, POST/GET/PUT/DELETE persistence, base64 JSON, invalid input, direct function path and private-file isolation). Initial npm cache and MongoDB binary-cache permission failures were resolved by using workspace-local caches; those failed attempts were not counted as passes.
+
+Netlify browser attachment reported an app/network-policy compatibility error. Native browser navigation was attempted; the environment configuration page could not be reliably inspected. No Netlify CLI authentication was present. User was asked to configure MONGODB_URI and MONGODB_DB privately in the existing project's Functions environment. Deployment and live response-time measurements remain pending; Render is retained.
+
+Netlify's production bundler was also checked locally using @netlify/config and @netlify/zip-it-and-ship-it. It resolved the intended publish/functions directories. An initial CommonJS bundling warning exposed an import.meta path assumption; moved local static-directory resolution to server.js so the function bundle contains only API code. Build and all three integration tests passed again after the correction.
+
+Final bundle smoke check passed: the actual generated Netlify ZIP entry loaded successfully and completed health, POST, GET, PUT and DELETE against a separate temporary MongoDB. The ZIP contains no .env, Git metadata or frontend assets. This is a local bundle test, not evidence of a cloud deployment.

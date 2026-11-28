@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { MongoClient, Decimal128 } from 'mongodb';
 import { once } from 'node:events';
+import { fileURLToPath } from 'node:url';
 import { createApp } from '../src/app.js';
 
 test('HTTP CRUD persists to an isolated real MongoDB instance', { timeout: 180000 }, async () => {
@@ -12,7 +13,7 @@ test('HTTP CRUD persists to an isolated real MongoDB instance', { timeout: 18000
   try {
     await client.connect();
     const collection = client.db('expense_integration_test').collection('expenses');
-    server = createApp({ collection, frontendOrigin: 'https://frontend.example' }).listen(0, '127.0.0.1');
+    server = createApp({ collection, frontendOrigin: 'https://frontend.example', frontendDirectory: fileURLToPath(new URL('../../frontend/', import.meta.url)) }).listen(0, '127.0.0.1');
     await once(server, 'listening');
     const base = `http://127.0.0.1:${server.address().port}`;
     const call = (path, method = 'GET', body) => fetch(`${base}${path}`, { method, headers: { 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });

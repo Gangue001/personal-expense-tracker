@@ -1,5 +1,19 @@
 # Connection and deployment guide
 
+## Netlify backend migration - 28 November 2026
+
+Status: implementation and isolated local tests complete; cloud configuration and live deployment pending. The historical Render instructions below remain as rollback/reference documentation.
+
+1. In the existing Netlify project `thunderous-cupcake-17b4f3`, add `MONGODB_URI` privately and `MONGODB_DB=personal_expense_tracker`. Make the variables available to Functions in Production (also Deploy Previews if testing a preview). Never commit `.env` or include the URI in frontend files.
+2. Deploy the migration commit from GitHub. Root `netlify.toml` sets base `mongo`, publish `frontend`, functions `netlify/functions`, and build command `npm run build`. Dependency installation is performed by Netlify from `mongo/package-lock.json`; no Express start command is used for Functions.
+3. The `/api/*` rewrite routes requests to `api.mjs`, which loads the existing Express routes. MongoDB connections and initialization are cached per warm instance. Failed initialization can be retried by the next request.
+4. Atlas must permit connections from the Netlify function environment. Do not replace existing Atlas network rules or broaden them without reviewing the actual required change. If Atlas refuses access, confirm the current access list and hosting network options.
+5. Check `https://thunderous-cupcake-17b4f3.netlify.app/api/health`, then perform disposable-record CRUD and compare saved data/statistics. Confirm `/config.js` has an empty API base and requests use the Netlify origin.
+6. Measure the first and subsequent requests. Functions may cold-start and database latency still applies; no speed improvement is claimed before measurements. Keep the previous Render deployment until the new deployment has passed acceptance checks.
+
+Local verification uses `npm test` and `npm run test:integration`. The new integration suite invokes the actual Netlify handler against an isolated real MongoDB process; it tests initialization recovery, concurrent initial requests, connection reuse, public/direct function paths, persisted CRUD, base64 JSON, input errors and private-file isolation.
+
+
 **Current state (26 November 2026): GitHub source, Netlify frontend and Render backend are deployed. The confirmed backend URL is https://personal-expense-tracker-khbl.onrender.com. Agent checks of /api/health, GET /api/expenses and the Netlify origin CORS preflight passed. The user reported local expense verification complete. The frontend API origin is configured and the live Netlify dashboard was verified in the browser: records loaded, the form was enabled, totals and monthly category share displayed correctly, and no API error was present. Live HTTPS POST/GET/PUT/DELETE checks passed using one disposable test record, which was cleaned up without modifying pre-existing data.**
 
 GitHub: https://github.com/Gangue001/personal-expense-tracker

@@ -1,13 +1,11 @@
 import express from 'express';
 import { ObjectId, Decimal128 } from 'mongodb';
-import { fileURLToPath } from 'node:url';
 import { CATEGORIES, validateExpense } from './expense.js';
 
-const frontend = fileURLToPath(new URL('../../frontend/', import.meta.url));
 const serialize = doc => ({ _id: doc._id.toHexString(), category: doc.category, amount: Number(doc.amount.toString()), date: doc.date });
 
 // Injecting the collection lets integration tests use an isolated real MongoDB.
-export function createApp({ collection, frontendOrigin = '' } = {}) {
+export function createApp({ collection, frontendOrigin = '', frontendDirectory } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -33,7 +31,7 @@ export function createApp({ collection, frontendOrigin = '' } = {}) {
   });
   app.get('/api/categories', (req, res) => res.json({ categories: CATEGORIES }));
   app.use('/api/expenses', (req, res, next) => {
-    if (!collection) return res.status(503).json({ message: 'Database is not connected. Configure MONGODB_URI in backend/.env, then restart the server.' });
+    if (!collection) return res.status(503).json({ message: 'Database is not connected. Configure the backend MONGODB_URI environment variable.' });
     next();
   });
   app.get('/api/expenses', async (req, res) => {
@@ -68,7 +66,7 @@ export function createApp({ collection, frontendOrigin = '' } = {}) {
     res.sendStatus(204);
   });
   app.use('/api', (req, res) => res.status(404).json({ message: 'API route not found.' }));
-  app.use(express.static(frontend));
+  if (frontendDirectory) app.use(express.static(frontendDirectory));
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err);
     if (err.type === 'entity.parse.failed') return res.status(400).json({ message: 'Request body must be valid JSON.' });

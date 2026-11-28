@@ -176,7 +176,7 @@ function startEdit(expense) {
 async function loadExpenses() {
   if (busy) return;
   setBusy(true);
-  status('Loading your expenses… This may take a minute.');
+  status('Loading your expenses…');
   try {
     const data = await request('/api/expenses');
     expenses = data.expenses;

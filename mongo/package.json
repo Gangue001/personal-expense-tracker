@@ -3,13 +3,22 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node --env-file-if-exists=backend/.env backend/src/server.js",
     "dev": "node --watch --env-file-if-exists=backend/.env backend/src/server.js",
     "test": "node --test backend/test/*.test.js",
-    "test:integration": "node --test backend/test/*.integration.js"
+    "test:integration": "node --test backend/test/*.integration.js",
+    "build": "node --check backend/src/app.js && node --check backend/src/database.js && node --check netlify/functions/api.mjs"
   },
-  "dependencies": { "express": "^5.1.0", "mongodb": "^6.21.0" },
-  "devDependencies": { "mongodb-memory-server": "^10.3.0" }
+  "dependencies": {
+    "express": "^5.1.0",
+    "mongodb": "^6.21.0",
+    "serverless-http": "^4.0.0"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.3.0"
+  }
 }
