@@ -25,6 +25,7 @@ test('Netlify handler retries initialization, reuses connections and persists CR
   try {
     const unavailable = await invoke('/api/health');
     assert.equal(unavailable.statusCode, 503);
+    assert.equal(JSON.parse(unavailable.body).reason, 'configuration_missing');
     assert.equal(unavailable.headers['Cache-Control'], 'no-store');
     assert.doesNotMatch(unavailable.body, /mongodb:\/\/|password|stack/i);
     mongo = await MongoMemoryServer.create();

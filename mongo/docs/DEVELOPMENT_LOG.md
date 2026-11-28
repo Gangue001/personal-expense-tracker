@@ -99,3 +99,10 @@ Netlify browser attachment reported an app/network-policy compatibility error. N
 Netlify's production bundler was also checked locally using @netlify/config and @netlify/zip-it-and-ship-it. It resolved the intended publish/functions directories. An initial CommonJS bundling warning exposed an import.meta path assumption; moved local static-directory resolution to server.js so the function bundle contains only API code. Build and all three integration tests passed again after the correction.
 
 Final bundle smoke check passed: the actual generated Netlify ZIP entry loaded successfully and completed health, POST, GET, PUT and DELETE against a separate temporary MongoDB. The ZIP contains no .env, Git metadata or frontend assets. This is a local bundle test, not evidence of a cloud deployment.
+
+
+## 15. Publish Netlify migration and investigate Atlas access - 28 November 2026
+
+After the user reported configuring the Netlify environment variables, fast-forwarded main to the tested migration commits and pushed. The public Netlify function deployed and answered on both /api/health and /.netlify/functions/api/health, but returned 503 after about 8-9 seconds while attempting a database connection. The existing Render health endpoint still returned 200 (about 0.51 seconds on this check); a local Atlas connection also failed server selection. These observations indicate a connectivity issue to investigate, not a completed migration or a measured speed improvement.
+
+Added a credential-free health reason (missing configuration, invalid URI format, authentication failure or unreachable database) and safe categorical logs. The handler integration test passed again. Temporarily restored the frontend's working Render API origin while Netlify-to-Atlas access is investigated. No existing Atlas documents or network security rules were changed.
