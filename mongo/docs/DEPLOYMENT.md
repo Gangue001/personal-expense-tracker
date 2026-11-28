@@ -2,14 +2,16 @@
 
 ## Netlify backend migration - 28 November 2026
 
-Status: implementation and isolated local tests complete; cloud configuration and live deployment pending. The historical Render instructions below remain as rollback/reference documentation.
+Status: Netlify function deployed, Atlas health and live HTTPS CRUD verified. The frontend now prefers the same-site API, with GET-only fallback to the existing Render backend. No write request is retried automatically. The historical Render instructions below remain as backup/reference documentation.
 
 1. In the existing Netlify project `thunderous-cupcake-17b4f3`, add `MONGODB_URI` privately and `MONGODB_DB=personal_expense_tracker`. Make the variables available to Functions in Production (also Deploy Previews if testing a preview). Never commit `.env` or include the URI in frontend files.
 2. Deploy the migration commit from GitHub. Root `netlify.toml` sets base `mongo`, publish `frontend`, functions `netlify/functions`, and build command `npm run build`. Dependency installation is performed by Netlify from `mongo/package-lock.json`; `NODE_ENV=production` and `NPM_FLAGS=--omit=dev --ignore-scripts` omit test tools and their MongoDB binary download. No Express start command is used for Functions.
 3. The `/api/*` rewrite routes requests to `api.mjs`, which loads the existing Express routes. MongoDB connections and initialization are cached per warm instance. Failed initialization can be retried by the next request.
 4. Atlas must permit connections from the Netlify function environment. Do not replace existing Atlas network rules or broaden them without reviewing the actual required change. If Atlas refuses access, confirm the current access list and hosting network options.
 5. Check `https://thunderous-cupcake-17b4f3.netlify.app/api/health`, then perform disposable-record CRUD and compare saved data/statistics. Confirm `/config.js` has an empty API base and requests use the Netlify origin.
-6. Measure the first and subsequent requests. Functions may cold-start and database latency still applies; no speed improvement is claimed before measurements. Keep the previous Render deployment until the new deployment has passed acceptance checks.
+6. Observed verification sample: health 817 ms; GET reads 89-213 ms; POST 174 ms; PUT 96 ms; DELETE 97 ms. These timings describe this test run, not guaranteed response times or a controlled cold-start comparison. Keep Render as the backup for this temporary-rule deployment.
+
+The user-added Atlas rule expires on **28 November 2026 at 18:01:34 America/Toronto (23:01:34 UTC)**. No permanent wildcard rule was authorized or applied. The primary connection may become unavailable after expiry; failed GET requests can use Render, and writes then use the host that successfully loaded the records. Refresh retries the primary first. Local development has no production fallback.
 
 Local verification uses `npm test` and `npm run test:integration`. The new integration suite invokes the actual Netlify handler against an isolated real MongoDB process; it tests initialization recovery, concurrent initial requests, connection reuse, public/direct function paths, persisted CRUD, base64 JSON, input errors and private-file isolation.
 

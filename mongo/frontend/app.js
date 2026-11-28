@@ -1,5 +1,5 @@
 /* All displayed expenses come from the Express API. No sample records or localStorage. */
-const API = (window.EXPENSE_API_BASE || '').replace(/\/$/, '');
+const { request } = window.createExpenseClient({ primary: window.EXPENSE_API_BASE || '', fallback: window.EXPENSE_API_FALLBACK || '' });
 const $ = id => document.getElementById(id);
 const form = $('expense-form');
 const money = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' });
@@ -25,19 +25,6 @@ function setBusy(value) {
   document.querySelectorAll('.row-action').forEach(el => { el.disabled = value; });
   $('confirm-delete').disabled = value;
   $('keep-expense').disabled = value;
-}
-async function request(path, options = {}) {
-  let response;
-  try {
-    response = await fetch(`${API}${path}`, { ...options, headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}) }, signal: AbortSignal.timeout(options.method && options.method !== 'GET' ? 15000 : 75000) });
-  } catch {
-    throw new Error('Cannot reach the server. Make sure the backend is running, then select Refresh.');
-  }
-  if (response.status === 204) return null;
-  let data;
-  try { data = await response.json(); } catch { throw new Error('The API is unavailable. Open this page through the Express server or set the backend URL in config.js.'); }
-  if (!response.ok) throw new Error(data.message || 'Something went wrong. Please try again.');
-  return data;
 }
 function element(tag, className, text) {
   const node = document.createElement(tag);

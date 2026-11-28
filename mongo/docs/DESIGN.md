@@ -118,4 +118,4 @@ flowchart LR
 
 Compass is a separate inspection client. It is not part of the request path between the website and Atlas. Database credentials stay on the backend; frontend deployment only needs the public API base URL if hosted separately.
 
-Netlify migration (28 November 2026): `/api/*` is handled by an Express-backed Netlify Function. The frontend and API share an origin; Atlas and the record schema are unchanged. This describes the prepared configuration, pending cloud deployment verification.
+Netlify migration (28 November 2026): `/api/*` is handled by an Express-backed Netlify Function. The frontend and API share an origin; Atlas and the record schema are unchanged. The deployed Netlify API passed live CRUD verification on 28 November 2026. The frontend prefers it and may use the existing Render API after a failed GET; writes are never replayed automatically. The Atlas access rule is temporary and a permanent connectivity policy remains undecided.

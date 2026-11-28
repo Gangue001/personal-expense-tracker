@@ -10,7 +10,8 @@ The goal is to help users understand daily spending and make more informed choic
 frontend/
   index.html       Page structure and accessible form
   style.css        Desktop and mobile layout
-  app.js           API requests, CRUD interactions, real-data statistics
+  app.js           CRUD interactions and real-data statistics
+  api-client.js    Netlify-first reads, backup selection, single-attempt writes
   config.js        Optional separate backend URL; no secrets
 backend/
   .env.example     Environment variable template
@@ -59,12 +60,16 @@ Without `MONGODB_URI`, the layout can be previewed, but the API returns 503 and 
 ## Online links
 
 - Frontend: https://thunderous-cupcake-17b4f3.netlify.app/
-- Planned same-site API: https://thunderous-cupcake-17b4f3.netlify.app/api/expenses
-- Planned database health: https://thunderous-cupcake-17b4f3.netlify.app/api/health
-- Previous Render backend (retained during migration): https://personal-expense-tracker-khbl.onrender.com
+- Primary same-site API: https://thunderous-cupcake-17b4f3.netlify.app/api/expenses
+- Primary database health: https://thunderous-cupcake-17b4f3.netlify.app/api/health
+- Render backup API: https://personal-expense-tracker-khbl.onrender.com
 - GitHub: https://github.com/Gangue001/personal-expense-tracker
 
-The migration uses same-origin `/api` requests (`window.EXPENSE_API_BASE = ''`). The repository-root `netlify.toml` sets base `mongo`, publish `frontend`, and functions `netlify/functions`. Netlify needs `MONGODB_URI` and `MONGODB_DB` in its Functions environment before publishing this migration. Secrets never belong in `config.js` or `netlify.toml`. The local `npm start` workflow remains supported. The previous Render service remains available while the Netlify deployment is being verified.
+The frontend prefers same-origin `/api` requests (`window.EXPENSE_API_BASE = ''`). On the public classroom site only, failed GET requests (network failures, unavailable service or invalid JSON) can fall back to the existing Render API. A successful read selects the host for subsequent writes. POST, PUT and DELETE are sent exactly once and are never automatically retried on another host. Refresh tries Netlify first again. Local development and preview sites do not silently use the production backup.
+
+The repository-root `netlify.toml` sets base `mongo`, publish `frontend`, and functions `netlify/functions`. Netlify reads `MONGODB_URI` and `MONGODB_DB` from its Functions environment. Secrets never belong in `config.js` or `netlify.toml`. The local `npm start` workflow remains supported.
+
+The user added a temporary Atlas `0.0.0.0/0` rule for verification. Its observed expiry is **28 November 2026 at 18:01:34 America/Toronto (23:01:34 UTC)**. Netlify can lose database access after expiry, so the existing Render backend is retained as a backup. A permanent connectivity policy has not been approved or applied.
 
 Amounts use CAD as an implementation assumption. The database is a single shared classroom dataset with no account system; use disposable assignment data when demonstrating a publicly accessible deployment.
 
@@ -98,7 +103,4 @@ Integration tests launch a temporary **real local MongoDB process** using `mongo
 
 ## Status
 
-28 November 2026: Netlify backend migration is prepared and passes isolated local CRUD tests. Netlify environment configuration, cloud deployment and live timing verification are still pending. Historical deployment evidence below refers to the previous Render backend.
-
-
-HTML/CSS/JS, Express CRUD, validation and local MongoDB integration tests are implemented. GitHub source, Netlify frontend and Render backend are deployed. Atlas health/read access and the configured Netlify cross-origin API access were verified from this environment. The live Netlify dashboard was checked in the browser, and deployed HTTPS CRUD passed with a disposable record that was removed afterwards. The user reported local record verification complete; independent Compass inspection was not observed by the agent. See the development log for deployment verification results and [deployment steps](docs/DEPLOYMENT.md) for configuration.
+28 November 2026: the deployed Netlify backend passed health and full live HTTPS CRUD checks against Atlas. One disposable record was created, read, edited and removed; all seven pre-existing records remained unchanged. Health responded in 817 ms and subsequent reads in 89-213 ms in this sample; this is not a cold-start benchmark. The frontend is configured to prefer Netlify with a safe read fallback to Render. Eleven validation/client tests pass, including tests ensuring writes never retry and local development never falls back to production. See the development log for deployment evidence and the temporary Atlas rule limitation above.

@@ -11,7 +11,7 @@
     "dev": "node --watch --env-file-if-exists=backend/.env backend/src/server.js",
     "test": "node --test backend/test/*.test.js",
     "test:integration": "node --test backend/test/*.integration.js",
-    "build": "node --check backend/src/app.js && node --check backend/src/database.js && node --check netlify/functions/api.mjs"
+    "build": "node --check backend/src/app.js && node --check backend/src/database.js && node --check netlify/functions/api.mjs && node --check frontend/api-client.js && node --check frontend/app.js"
   },
   "dependencies": {
     "express": "^5.1.0",

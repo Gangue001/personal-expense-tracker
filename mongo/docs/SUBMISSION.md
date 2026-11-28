@@ -1,6 +1,6 @@
 # Netlify migration status - 28 November 2026
 
-Migration code and isolated local tests are complete. Netlify environment configuration and cloud deployment are pending; the earlier verification evidence below describes the Render deployment.
+The deployed Netlify backend passed Atlas health and live POST/GET/PUT/DELETE checks. The frontend prefers the same-site Netlify API, with GET-only fallback to Render for availability. The temporary Atlas network rule expires at 18:01:34 America/Toronto on 28 November 2026; permanent connectivity is not yet configured. Historical evidence below describes the earlier Render deployment.
 
 # DESN31927 Project 2 — Personal Expense Tracker
 
@@ -9,8 +9,9 @@ Migration code and isolated local tests are complete. Netlify environment config
 | Deliverable | URL |
 | --- | --- |
 | Website / frontend | https://thunderous-cupcake-17b4f3.netlify.app/ |
-| Backend / Express API | https://personal-expense-tracker-khbl.onrender.com |
-| Backend health | https://personal-expense-tracker-khbl.onrender.com/api/health |
+| Primary Express API | https://thunderous-cupcake-17b4f3.netlify.app/api/expenses |
+| Backup Express API | https://personal-expense-tracker-khbl.onrender.com |
+| Primary backend health | https://thunderous-cupcake-17b4f3.netlify.app/api/health |
 | GitHub source | https://github.com/Gangue001/personal-expense-tracker |
 
 ## Implemented scope
@@ -35,4 +36,4 @@ Three required fields: category, amount and date. MongoDB's Node driver automati
 - DEVELOPMENT_LOG.md: actual build steps, test evidence, deployment problems and their resolution.
 - DEPLOYMENT.md: deployment settings, environment variable names and verification steps.
 
-Render Free can take about a minute to wake after inactivity. Initial GET loading allows 75 seconds; mutations retain a 15-second timeout. The application uses a shared classroom collection and does not implement user accounts. Use disposable course demonstration data on the public site.
+Netlify is the primary host. Its reads allow 20 seconds; backup reads allow 75 seconds because Render Free can take about a minute to wake. Mutations retain a 15-second timeout and are never automatically retried. The application uses a shared classroom collection and does not implement user accounts. Use disposable course demonstration data on the public site.
