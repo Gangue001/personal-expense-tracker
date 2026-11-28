@@ -1,6 +1,6 @@
 # Netlify migration status - 28 November 2026
 
-The deployed Netlify backend passed Atlas health and live POST/GET/PUT/DELETE checks. The frontend prefers the same-site Netlify API, with GET-only fallback to Render for availability. The temporary Atlas network rule expires at 18:01:34 America/Toronto on 28 November 2026; permanent connectivity is not yet configured. Historical evidence below describes the earlier Render deployment.
+The deployed Netlify backend passed Atlas health and live POST/GET/PUT/DELETE checks. The frontend prefers the same-site Netlify API, with GET-only fallback to Render for availability. On 28 November 2026, the user approved and saved a permanent Atlas `0.0.0.0/0` rule for the public demonstration. Read-only verification confirmed Active with no expiry, retained original rules, healthy Netlify API, and successful loading of eight current records. The app remains a shared public demonstration dataset without login. Historical evidence below describes the earlier Render deployment.
 
 # DESN31927 Project 2 — Personal Expense Tracker
 
